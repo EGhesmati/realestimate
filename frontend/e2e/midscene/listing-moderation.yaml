@@ -1,0 +1,28 @@
+# Midscene.js Visual AI E2E Workflow
+# Run with:
+#   OPENAI_API_KEY=<your-key> npx --prefix frontend @midscene/cli e2e/midscene/listing-moderation.yaml
+# Docs: https://midscenejs.com/
+
+web:
+  url: http://localhost:3000/login
+  viewportWidth: 1280
+  viewportHeight: 800
+
+tasks:
+  - name: Admin logs in and checks moderation queue
+    flow:
+      - ai: Type "admin@realestate.local" into the email input and "Admin123!" into the password input, then click "Giriş Yap"
+      - sleep: 2000
+      - aiAssert: The page shows the admin moderation panel with "Bekleyenler" and "Reddedilenler" tabs
+
+  - name: Navigate to public homepage and verify active listings
+    flow:
+      - ai: Click the RealEstimate logo or navigate to the homepage listings view
+      - sleep: 1500
+      - aiAssert: At least one real estate listing card is visible with a Turkish Lira price and location
+      - aiQuery: >
+          {
+            title: string,
+            price: string,
+            location: string
+          }[], extract the visible real estate listing cards
